@@ -1,110 +1,348 @@
-
 <!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <link
-            href="https://unpkg.com/tailwindcss@^2/dist/tailwind.min.css"
-            rel="stylesheet"
-        />
-        <title>Identifikasi Batuan</title>
-    </head>
-    <body>
-        <section
-            class="
-                flex
-                justify-center
-                items-center
-                w-screen
-                h-screen
-                bg-indigo-500
-            "
-        >
-            <main
-                class="
-                    flex flex-col
-                    justify-center
-                    items-center
-                    p-16
-                    bg-white
-                    rounded-lg
-                "
-            >
-                <h1 class="text-3xl text-bold">Identifikasi Jenis Batuan</h1>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Identifikasi Batuan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
-                {% with messages = get_flashed_messages() %}
-                {% if messages %}
-                <div class="mb-4 p-4 bg-red-100 text-red-700 rounded-md">
-                    {% for message in messages %}
-                    <p>{{ message }}</p>
-                    {% endfor %}
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: #fff;
+        }
+
+        /* NAVBAR */
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.2rem 2.5rem;
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        .nav-brand span.icon { font-size: 1.4rem; }
+        .nav-badge {
+            font-size: 0.7rem;
+            background: linear-gradient(90deg, #6c63ff, #a78bfa);
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        /* HERO */
+        .hero {
+            text-align: center;
+            padding: 3.5rem 1rem 2rem;
+        }
+        .hero h1 {
+            font-size: 2.6rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #a78bfa, #60a5fa, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.8rem;
+        }
+        .hero p {
+            color: rgba(255,255,255,0.55);
+            font-size: 1rem;
+            max-width: 480px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* MAIN CARD */
+        .container {
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 0 1.5rem 4rem;
+        }
+        .card {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 20px;
+            padding: 2.5rem;
+            backdrop-filter: blur(16px);
+        }
+
+        /* FLASH MESSAGES */
+        .flash {
+            background: rgba(239,68,68,0.15);
+            border: 1px solid rgba(239,68,68,0.4);
+            border-radius: 10px;
+            padding: 0.9rem 1.2rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            color: #fca5a5;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* UPLOAD AREA */
+        .upload-area {
+            border: 2px dashed rgba(167,139,250,0.4);
+            border-radius: 14px;
+            padding: 2.5rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(167,139,250,0.04);
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+        .upload-area:hover {
+            border-color: #a78bfa;
+            background: rgba(167,139,250,0.08);
+        }
+        .upload-area input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+        .upload-icon { font-size: 2.8rem; margin-bottom: 0.8rem; }
+        .upload-area h3 {
+            font-size: 1rem;
+            font-weight: 500;
+            margin-bottom: 0.3rem;
+        }
+        .upload-area p {
+            font-size: 0.82rem;
+            color: rgba(255,255,255,0.4);
+        }
+        .file-name {
+            margin-top: 0.8rem;
+            font-size: 0.82rem;
+            color: #a78bfa;
+            font-weight: 500;
+        }
+
+        /* BUTTON */
+        .btn-predict {
+            width: 100%;
+            padding: 0.95rem;
+            background: linear-gradient(90deg, #6c63ff, #a78bfa);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 0.3px;
+        }
+        .btn-predict:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(108,99,255,0.45);
+        }
+        .btn-predict:active { transform: translateY(0); }
+
+        /* LOADING */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 1rem 0;
+        }
+        .spinner {
+            width: 36px;
+            height: 36px;
+            border: 3px solid rgba(167,139,250,0.2);
+            border-top-color: #a78bfa;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 0.6rem;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* RESULT */
+        .result-section {
+            margin-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            padding-top: 2rem;
+        }
+        .result-label {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: rgba(255,255,255,0.4);
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+        .result-img-wrapper {
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(0,0,0,0.2);
+        }
+        .result-img-wrapper img {
+            width: 100%;
+            display: block;
+            max-height: 420px;
+            object-fit: contain;
+        }
+        .result-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin-top: 1rem;
+            background: rgba(52,211,153,0.15);
+            border: 1px solid rgba(52,211,153,0.35);
+            color: #6ee7b7;
+            padding: 0.45rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        /* DIVIDER */
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 1.5rem 0;
+            color: rgba(255,255,255,0.2);
+            font-size: 0.8rem;
+        }
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255,255,255,0.08);
+        }
+
+        /* FOOTER */
+        footer {
+            text-align: center;
+            padding: 2rem 1rem;
+            border-top: 1px solid rgba(255,255,255,0.07);
+            background: rgba(0,0,0,0.2);
+        }
+        .footer-logos {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 2rem;
+            margin-bottom: 1rem;
+        }
+        .footer-logos img { height: 40px; object-fit: contain; filter: brightness(0.85); }
+        footer p {
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.25);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav>
+        <div class="nav-brand">
+            <span class="icon">🪨</span>
+            Rock Identifier
+        </div>
+        <span class="nav-badge">YOLOv5 Powered</span>
+    </nav>
+
+    <!-- HERO -->
+    <div class="hero">
+        <h1>Identifikasi Jenis Batuan</h1>
+        <p>Upload foto batuan dan biarkan model AI mendeteksi jenisnya secara otomatis menggunakan YOLOv5.</p>
+    </div>
+
+    <!-- MAIN -->
+    <div class="container">
+        <div class="card">
+
+            <!-- FLASH MESSAGES -->
+            {% with messages = get_flashed_messages() %}
+            {% if messages %}
+            {% for message in messages %}
+            <div class="flash">⚠️ {{ message }}</div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <form method="POST" enctype="multipart/form-data" id="uploadForm" action="/">
+
+                <!-- UPLOAD AREA -->
+                <div class="upload-area" id="uploadArea">
+                    <input type="file" name="image" id="fileInput" accept=".jpg,.jpeg,.png,.bmp,.webp" />
+                    <div class="upload-icon">📁</div>
+                    <h3>Klik atau seret gambar ke sini</h3>
+                    <p>Format: JPG, PNG, BMP, WEBP</p>
+                    <div class="file-name" id="fileName"></div>
                 </div>
-                {% endif %}
-                {% endwith %}
 
-                {% if predicted %}
-                <img
-                    src="static/hasil.jpg"
-                    class="mt-8 mb-4 h-48 border-8 border-gray-200 rounded-md"
-                />
-                {% else %}
-                <div
-                    class="
-                        flex
-                        justify-center
-                        items-center
-                        my-8
-                        w-48
-                        h-48
-                        border-8 border-gray-200
-                        rounded-md
-                    "
-                >
-                    <p class="text-center">
-                        Masukkan gambar Batuan
-                    </p>
+                <!-- LOADING -->
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p style="font-size:0.85rem; color:rgba(255,255,255,0.5);">Memproses gambar...</p>
                 </div>
-                {% endif %}
 
-                <form
-                    method="POST"
-                    enctype="multipart/form-data"
-                    class="flex flex-col"
-                    action="/"
-                >
-                    <input
-                        type="file"
-                        name="image"
-                        class="
-                            mb-4
-                            p-4
-                            border-8 border-gray-200
-                            rounded-md
-                            bg-gray-100
-                        "
-                    />
-                    <button
-                        type="submit"
-                        class="p-4 bg-indigo-500 text-white rounded-md"
-                    >
-                        Prediksi Gambar
-                    </button>
-                </form>
-            </main>
-        </section>
-        <footer class="flex gap-x-8 justify-center items-center h-32 bg-white">
-            <img
-                class="h-16"
-                src="static/img/orbit.jpg"
-                alt="logo-orbit"
-            />
-            <img
-                class="h-16"
-                src="static/img/Kampus Merdeka.png"
-                alt=""
-            />
-        </footer>
-    </body>
+                <button type="submit" class="btn-predict">🔍 Prediksi Gambar</button>
+            </form>
+
+            <!-- RESULT -->
+            {% if predicted %}
+            <div class="result-section">
+                <div class="result-label">Hasil Deteksi</div>
+                <div class="result-img-wrapper">
+                    <img src="/static/hasil.jpg?t={{ range(1, 99999) | random }}" alt="Hasil deteksi batuan" />
+                </div>
+                <div>
+                    <span class="result-badge">✅ Deteksi selesai</span>
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-logos">
+            <img src="static/img/orbit.jpg" alt="Orbit" />
+            <img src="static/img/Kampus Merdeka.png" alt="Kampus Merdeka" />
+        </div>
+        <p>© 2024 Identifikasi Batuan · Powered by YOLOv5 & Flask</p>
+    </footer>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const fileName = document.getElementById('fileName');
+        const form = document.getElementById('uploadForm');
+        const loading = document.getElementById('loading');
+        const uploadArea = document.getElementById('uploadArea');
+
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files[0]) {
+                fileName.textContent = '📎 ' + fileInput.files[0].name;
+                uploadArea.style.borderColor = '#a78bfa';
+            }
+        });
+
+        form.addEventListener('submit', () => {
+            if (fileInput.files[0]) {
+                loading.style.display = 'block';
+            }
+        });
+    </script>
+
+</body>
 </html>
