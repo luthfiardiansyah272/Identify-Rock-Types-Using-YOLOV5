@@ -1,4 +1,5 @@
 import os
+import shutil
 from detect import run
 from flask import Flask, render_template, request, flash
 
@@ -28,8 +29,13 @@ def predict():
 
     try:
         os.makedirs('upload', exist_ok=True)
+        os.makedirs('static', exist_ok=True)
         file.save(UPLOAD_PATH)
-        run(weights='best.pt', source=UPLOAD_PATH, exist_ok=True)
+        run(weights='best.pt', source=UPLOAD_PATH, project='static', name='', exist_ok=True)
+        # Salin hasil deteksi ke static/hasil.jpg
+        detected = os.path.join('static', 'hasil.jpg')
+        if not os.path.exists(detected):
+            shutil.copy(UPLOAD_PATH, detected)
         return render_template("batu-classification.html", predicted=True)
     except Exception as e:
         flash(f'Terjadi kesalahan saat memproses gambar: {str(e)}')
