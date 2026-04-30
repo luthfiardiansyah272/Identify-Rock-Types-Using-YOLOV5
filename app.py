@@ -1,32 +1,40 @@
-import argparse
-import io
 import os
-from PIL import Image
 from detect import run
-from flask import Flask, render_template, request
-import torch
+from flask import Flask, render_template, request, flash
 
+ALLOWED_EXTENSIONS = {'jpg', 'jpeg', 'png', 'bmp', 'webp'}
+UPLOAD_PATH = 'upload/hasil.jpg'
+RESULT_PATH = 'static/hasil.jpg'
 
 app = Flask(__name__)
+app.secret_key = os.environ.get('SECRET_KEY', 'ganti-dengan-secret-key-aman')
+
+def allowed_file(filename):
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 @app.route("/", methods=["GET", "POST"])
 def predict():
-    print(request.method)
     if request.method == 'GET':
-        print("ini method GET")
         return render_template("batu-classification.html")
-        
-    elif request.method == 'POST':
-        print("ini method POST")
-        x=request.files["image"]
-        print(x.save("upload/hasil.jpg"))
 
-        print("test")
+    file = request.files.get("image")
+    if not file or file.filename == '':
+        flash('Tidak ada file yang dipilih.')
+        return render_template("batu-classification.html")
 
-        run(weights='best.pt', source= 'upload/hasil.jpg', exist_ok=True)
+    if not allowed_file(file.filename):
+        flash('Format file tidak didukung. Gunakan JPG, PNG, atau BMP.')
+        return render_template("batu-classification.html")
 
-    return render_template("batu-classification.html")
+    try:
+        os.makedirs('upload', exist_ok=True)
+        file.save(UPLOAD_PATH)
+        run(weights='best.pt', source=UPLOAD_PATH, exist_ok=True)
+        return render_template("batu-classification.html", predicted=True)
+    except Exception as e:
+        flash(f'Terjadi kesalahan saat memproses gambar: {str(e)}')
+        return render_template("batu-classification.html")
 
 if __name__ == '__main__':
-      app.run(port=1111, debug=True)
+    app.run(port=1111, debug=os.environ.get('FLASK_DEBUG', 'false').lower() == 'true')
 
